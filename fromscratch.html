@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>My Diet Coke Rankings - Ruby Thompson</title>
+        <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+        <link rel="stylesheet" href="css/fromscratch.css">
+    </head>
+    <body id="top">
+        <!-- Navigation back to the professional pages -->
+        <div class="top-bar">
+            <a href="index.html">&larr; Back to my résumé</a>
+        </div>
+
+        <!-- Page header -->
+        <div class="header">
+            <h1>My Diet Coke Rankings</h1>
+            <p class="tagline">The best places to grab a Diet Coke, and exactly what I order at each one.</p>
+        </div>
+
+        <div class="container">
+            <!-- On-page anchor links -->
+            <div class="jump-links">
+                <strong>Jump to:</strong>
+                <a href="#rankings">My Top 4</a> |
+                <a href="#gallery">Photos</a> |
+                <a href="#video">Classic Commercial</a> |
+                <a href="#tableau">Coca-Cola Data</a>
+            </div>
+
+            <div class="card intro">
+                <p>Some people need coffee to start the day. I need a Diet Coke. Over time I've tried just about every drink shop and gas station around, and these are the four spots I keep going back to, ranked from best to still-really-good.</p>
+            </div>
+
+            <!-- Ordered list with unordered lists nested inside -->
+            <div class="card" id="rankings">
+                <h2>My Top 4 Diet Coke Spots</h2>
+                <ol class="rankings">
+                    <li>
+                        <span class="place">Fiiz</span>
+                        <ul>
+                            <li>Go-to drink: <strong>Berry Bad Doctor</strong></li>
+                            <li>Made with Diet Coke</li>
+                            <li>Light ice</li>
+                        </ul>
+                    </li>
+                    <li>
+                        <span class="place">Swig</span>
+                        <ul>
+                            <li>Go-to drink: <strong>Raspberry Dream</strong></li>
+                            <li>Made with Diet Coke</li>
+                            <li>Light ice and fresh lime</li>
+                        </ul>
+                    </li>
+                    <li>
+                        <span class="place">Maverik</span>
+                        <ul>
+                            <li>Go-to drink: <strong>XL foam cup of Diet Coke</strong></li>
+                            <li>Pebble ice</li>
+                        </ul>
+                    </li>
+                    <li>
+                        <span class="place">Extra Mile</span>
+                        <ul>
+                            <li>Go-to drink: <strong>Large foam cup of Diet Coke</strong></li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- Photos -->
+            <div class="card" id="gallery">
+                <h2>Photos</h2>
+                <div class="gallery">
+                    <div class="photo">
+                        <img src="assets/img/swig.JPG" alt="Raspberry Dream with Diet Coke from Swig">
+                        <p class="caption">Swig</p>
+                    </div>
+                    <div class="photo">
+                        <img src="assets/img/maverik.JPG" alt="XL foam cup of Diet Coke from Maverik">
+                        <p class="caption">Maverik</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Embedded YouTube video -->
+            <div class="card" id="video">
+                <h2>A Classic Diet Coke Commercial</h2>
+                <p>Diet Coke has been around since 1982. Here's a throwback ad from 1996: "Just for the Taste of It."</p>
+                <div class="video-wrapper">
+                    <iframe src="https://www.youtube.com/embed/a-NIPCSXAGw" title="1996 Diet Coke Commercial (Just for the Taste of It)" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <!-- Embedded interactive Tableau graph -->
+            <div class="card" id="tableau">
+                <h2>Coca-Cola by the Numbers</h2>
+                <p>An interactive Tableau dashboard about The Coca-Cola Company. Hover over and click the charts to explore.</p>
+                <div class="tableau-wrapper">
+                    <iframe src="https://public.tableau.com/views/Coca-ColaDashboard/CocaCola?:showVizHome=no&amp;:embed=true" title="Coca-Cola Dashboard on Tableau Public" allowfullscreen></iframe>
+                </div>
+                <p class="credit">Visualization: <a href="https://public.tableau.com/app/profile/ilian/viz/Coca-ColaDashboard/CocaCola" target="_blank" rel="noopener">"Coca-Cola Dashboard" on Tableau Public</a></p>
+            </div>
+
+            <div class="bottom-links">
+                <a href="#top">&uarr; Back to top</a>
+                <a href="index.html">Back to my résumé &rarr;</a>
+            </div>
+        </div>
+    </body>
+</html>

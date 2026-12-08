@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="description" content="Guess the country from its flag" />
+        <meta name="author" content="Ruby Thompson" />
+        <title>Flag Guessing Game - Ruby Thompson</title>
+        <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+        <link href="https://fonts.googleapis.com/css?family=Lora:400,700,400italic,700italic" rel="stylesheet" type="text/css" />
+        <link href="https://fonts.googleapis.com/css?family=Open+Sans:300italic,400italic,600italic,700italic,800italic,400,300,600,700,800" rel="stylesheet" type="text/css" />
+        <link href="css/styles.css" rel="stylesheet" />
+        <style>
+            body { background-color: #f4f6f8; }
+            .game-card {
+                max-width: 560px;
+                margin: 40px auto;
+                background: #ffffff;
+                border-radius: 12px;
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+                padding: 2rem;
+                text-align: center;
+            }
+            .game-card h1 { font-size: 2.2rem; margin-bottom: 0.25rem; }
+            .status-row {
+                display: flex;
+                justify-content: space-between;
+                font-weight: 600;
+                color: #495057;
+                margin: 1.25rem 0 1rem;
+            }
+            .flag-frame {
+                height: 220px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 1.25rem;
+            }
+            .flag-frame img {
+                max-width: 100%;
+                max-height: 220px;
+                border: 1px solid #dee2e6;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+            }
+            .guess-form { display: flex; gap: 0.5rem; }
+            .guess-form input { flex: 1; }
+            .message { min-height: 3rem; margin-top: 1rem; font-size: 1.05rem; }
+            .message.correct { color: #198754; font-weight: 700; }
+            .message.wrong { color: #b02a37; font-weight: 600; }
+            .message.reveal { color: #343a40; }
+            .final-box h2 { margin-bottom: 0.5rem; }
+            .back-link { display: block; text-align: center; margin-bottom: 40px; }
+        </style>
+    </head>
+    <body>
+        <!-- Navigation-->
+        <nav class="navbar navbar-expand-lg navbar-light" id="mainNav" style="position: relative; background-color: #212529;">
+            <div class="container px-4 px-lg-5">
+                <a class="navbar-brand text-white" href="index.html">Ruby Thompson</a>
+                <a class="nav-link text-white px-lg-3 py-3 py-lg-4" href="index.html">Home</a>
+            </div>
+        </nav>
+
+        <main class="container px-4">
+            <div class="game-card">
+                <h1>Guess the Flag</h1>
+                <p class="text-muted mb-0">Name the country for each flag. You get 3 guesses per flag. Get <strong>3 flags</strong> right to win!</p>
+
+                <!-- Game screen -->
+                <div id="game">
+                    <div class="status-row">
+                        <span id="round-label">Flag 1 of 3</span>
+                        <span id="score-label">Correct: 0</span>
+                        <span id="guesses-label">Guesses left: 3</span>
+                    </div>
+                    <div class="flag-frame">
+                        <img id="flag" src="" alt="Flag to guess" />
+                    </div>
+                    <form id="guess-form" class="guess-form" autocomplete="off">
+                        <input id="guess-input" class="form-control" type="text" list="country-list" placeholder="Type a country..." aria-label="Your guess" required />
+                        <button id="guess-btn" class="btn btn-primary" type="submit">Guess</button>
+                    </form>
+                    <datalist id="country-list"></datalist>
+                    <div id="message" class="message" aria-live="polite"></div>
+                    <button id="next-btn" class="btn btn-outline-dark d-none" type="button">Next Flag &rarr;</button>
+                </div>
+
+                <!-- End screen -->
+                <div id="final" class="final-box d-none">
+                    <h2 id="final-title" class="mt-4"></h2>
+                    <p id="final-text" class="mb-4"></p>
+                    <button id="restart-btn" class="btn btn-primary" type="button">Play Again</button>
+                </div>
+            </div>
+            <a class="back-link" href="index.html">&larr; Back to my résumé</a>
+        </main>
+
+        <script>
+            // Country code (for the flag image) and name, plus common alternate names.
+            const COUNTRIES = [
+                ["af","Afghanistan"],["al","Albania"],["dz","Algeria"],["ad","Andorra"],["ao","Angola"],
+                ["ag","Antigua and Barbuda"],["ar","Argentina"],["am","Armenia"],["au","Australia"],["at","Austria"],
+                ["az","Azerbaijan"],["bs","Bahamas",["the bahamas"]],["bh","Bahrain"],["bd","Bangladesh"],["bb","Barbados"],
+                ["by","Belarus"],["be","Belgium"],["bz","Belize"],["bj","Benin"],["bt","Bhutan"],
+                ["bo","Bolivia"],["ba","Bosnia and Herzegovina",["bosnia"]],["bw","Botswana"],["br","Brazil"],["bn","Brunei"],
+                ["bg","Bulgaria"],["bf","Burkina Faso"],["bi","Burundi"],["cv","Cape Verde",["cabo verde"]],["kh","Cambodia"],
+                ["cm","Cameroon"],["ca","Canada"],["cf","Central African Republic"],["td","Chad"],["cl","Chile"],
+                ["cn","China"],["co","Colombia"],["km","Comoros"],["cg","Republic of the Congo",["congo","congo-brazzaville"]],["cd","DR Congo",["democratic republic of the congo","drc","congo-kinshasa"]],
+                ["cr","Costa Rica"],["ci","Ivory Coast",["cote d'ivoire","côte d'ivoire"]],["hr","Croatia"],["cu","Cuba"],["cy","Cyprus"],
+                ["cz","Czechia",["czech republic"]],["dk","Denmark"],["dj","Djibouti"],["dm","Dominica"],["do","Dominican Republic"],
+                ["ec","Ecuador"],["eg","Egypt"],["sv","El Salvador"],["gq","Equatorial Guinea"],["er","Eritrea"],
+                ["ee","Estonia"],["sz","Eswatini",["swaziland"]],["et","Ethiopia"],["fj","Fiji"],["fi","Finland"],
+                ["fr","France"],["ga","Gabon"],["gm","Gambia",["the gambia"]],["ge","Georgia"],["de","Germany"],
+                ["gh","Ghana"],["gr","Greece"],["gd","Grenada"],["gt","Guatemala"],["gn","Guinea"],
+                ["gw","Guinea-Bissau",["guinea bissau"]],["gy","Guyana"],["ht","Haiti"],["hn","Honduras"],["hu","Hungary"],
+                ["is","Iceland"],["in","India"],["id","Indonesia"],["ir","Iran"],["iq","Iraq"],
+                ["ie","Ireland"],["il","Israel"],["it","Italy"],["jm","Jamaica"],["jp","Japan"],
+                ["jo","Jordan"],["kz","Kazakhstan"],["ke","Kenya"],["ki","Kiribati"],["kw","Kuwait"],
+                ["kg","Kyrgyzstan"],["la","Laos"],["lv","Latvia"],["lb","Lebanon"],["ls","Lesotho"],
+                ["lr","Liberia"],["ly","Libya"],["li","Liechtenstein"],["lt","Lithuania"],["lu","Luxembourg"],
+                ["mg","Madagascar"],["mw","Malawi"],["my","Malaysia"],["mv","Maldives"],["ml","Mali"],
+                ["mt","Malta"],["mh","Marshall Islands"],["mr","Mauritania"],["mu","Mauritius"],["mx","Mexico"],
+                ["fm","Micronesia"],["md","Moldova"],["mc","Monaco"],["mn","Mongolia"],["me","Montenegro"],
+                ["ma","Morocco"],["mz","Mozambique"],["mm","Myanmar",["burma"]],["na","Namibia"],["nr","Nauru"],
+                ["np","Nepal"],["nl","Netherlands",["holland","the netherlands"]],["nz","New Zealand"],["ni","Nicaragua"],["ne","Niger"],
+                ["ng","Nigeria"],["kp","North Korea"],["mk","North Macedonia",["macedonia"]],["no","Norway"],["om","Oman"],
+                ["pk","Pakistan"],["pw","Palau"],["pa","Panama"],["pg","Papua New Guinea"],["py","Paraguay"],
+                ["pe","Peru"],["ph","Philippines",["the philippines"]],["pl","Poland"],["pt","Portugal"],["qa","Qatar"],
+                ["ro","Romania"],["ru","Russia"],["rw","Rwanda"],["kn","Saint Kitts and Nevis"],["lc","Saint Lucia"],
+                ["vc","Saint Vincent and the Grenadines"],["ws","Samoa"],["sm","San Marino"],["st","Sao Tome and Principe"],["sa","Saudi Arabia"],
+                ["sn","Senegal"],["rs","Serbia"],["sc","Seychelles"],["sl","Sierra Leone"],["sg","Singapore"],
+                ["sk","Slovakia"],["si","Slovenia"],["sb","Solomon Islands"],["so","Somalia"],["za","South Africa"],
+                ["kr","South Korea",["korea"]],["ss","South Sudan"],["es","Spain"],["lk","Sri Lanka"],["sd","Sudan"],
+                ["sr","Suriname"],["se","Sweden"],["ch","Switzerland"],["sy","Syria"],["tw","Taiwan"],
+                ["tj","Tajikistan"],["tz","Tanzania"],["th","Thailand"],["tl","Timor-Leste",["east timor"]],["tg","Togo"],
+                ["to","Tonga"],["tt","Trinidad and Tobago"],["tn","Tunisia"],["tr","Turkey",["turkiye","türkiye"]],["tm","Turkmenistan"],
+                ["tv","Tuvalu"],["ug","Uganda"],["ua","Ukraine"],["ae","United Arab Emirates",["uae"]],["gb","United Kingdom",["uk","great britain","britain"]],
+                ["us","United States",["usa","united states of america","america","us"]],["uy","Uruguay"],["uz","Uzbekistan"],["vu","Vanuatu"],["va","Vatican City",["vatican","holy see"]],
+                ["ve","Venezuela"],["vn","Vietnam",["viet nam"]],["ye","Yemen"],["zm","Zambia"],["zw","Zimbabwe"]
+            ];
+
+            const FLAGS_PER_GAME = 3;   // number of flags in a game
+            const GUESSES_PER_FLAG = 3; // guesses allowed per flag
+
+            const el = (id) => document.getElementById(id);
+            const flagImg = el("flag"), form = el("guess-form"), input = el("guess-input"),
+                  guessBtn = el("guess-btn"), message = el("message"), nextBtn = el("next-btn");
+
+            let deck, current, round, score, guessesLeft;
+
+            // Lowercase, strip accents/punctuation and a leading "the" so small differences don't count as wrong.
+            function normalize(text) {
+                return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+                    .replace(/&/g, "and").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim()
+                    .replace(/^the /, "");
+            }
+
+            function isCorrect(guess, country) {
+                const answers = [country[1], ...(country[2] || [])].map(normalize);
+                return answers.includes(normalize(guess));
+            }
+
+            function shuffle(list) {
+                const copy = list.slice();
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            }
+
+            function setMessage(text, kind) {
+                message.textContent = text;
+                message.className = "message " + (kind || "");
+            }
+
+            function updateStatus() {
+                el("round-label").textContent = `Flag ${round} of ${FLAGS_PER_GAME}`;
+                el("score-label").textContent = `Correct: ${score}`;
+                el("guesses-label").textContent = `Guesses left: ${guessesLeft}`;
+            }
+
+            function showFlag() {
+                current = deck.pop();
+                guessesLeft = GUESSES_PER_FLAG;
+                flagImg.src = `https://flagcdn.com/w640/${current[0]}.png`;
+                input.value = "";
+                input.disabled = false;
+                guessBtn.disabled = false;
+                nextBtn.classList.add("d-none");
+                setMessage("");
+                updateStatus();
+                input.focus();
+            }
+
+            // If a flag image ever fails to load, skip to a different country instead of showing a broken image.
+            flagImg.addEventListener("error", () => {
+                if (deck.length) {
+                    current = deck.pop();
+                    flagImg.src = `https://flagcdn.com/w640/${current[0]}.png`;
+                }
+            });
+
+            function endFlag() {
+                input.disabled = true;
+                guessBtn.disabled = true;
+                nextBtn.textContent = round < FLAGS_PER_GAME ? "Next Flag →" : "See Results";
+                nextBtn.classList.remove("d-none");
+                nextBtn.focus();
+            }
+
+            form.addEventListener("submit", (event) => {
+                event.preventDefault();
+                const guess = input.value.trim();
+                if (!guess) return;
+
+                if (isCorrect(guess, current)) {
+                    score++;
+                    setMessage(`Correct! That's the flag of ${current[1]}.`, "correct");
+                    updateStatus();
+                    endFlag();
+                    return;
+                }
+
+                guessesLeft--;
+                updateStatus();
+                if (guessesLeft > 0) {
+                    setMessage(`Not quite. Try again! (${guessesLeft} ${guessesLeft === 1 ? "guess" : "guesses"} left)`, "wrong");
+                    input.value = "";
+                    input.focus();
+                } else {
+                    setMessage(`Out of guesses. That was the flag of ${current[1]}.`, "reveal");
+                    endFlag();
+                }
+            });
+
+            nextBtn.addEventListener("click", () => {
+                if (round < FLAGS_PER_GAME) {
+                    round++;
+                    showFlag();
+                } else {
+                    showResults();
+                }
+            });
+
+            function showResults() {
+                el("game").classList.add("d-none");
+                el("final").classList.remove("d-none");
+                if (score === FLAGS_PER_GAME) {
+                    el("final-title").textContent = "You win! 🎉";
+                    el("final-text").textContent = `You got all ${FLAGS_PER_GAME} flags right. Nice work!`;
+                } else {
+                    el("final-title").textContent = "You didn't quite get it";
+                    el("final-text").textContent = `You got ${score} out of ${FLAGS_PER_GAME} flags right. Give it another try!`;
+                }
+                el("restart-btn").focus();
+            }
+
+            function startGame() {
+                deck = shuffle(COUNTRIES);
+                round = 1;
+                score = 0;
+                el("final").classList.add("d-none");
+                el("game").classList.remove("d-none");
+                showFlag();
+            }
+
+            el("restart-btn").addEventListener("click", startGame);
+
+            // Fill the autocomplete suggestions with every country name.
+            el("country-list").innerHTML = COUNTRIES.map((c) => `<option value="${c[1]}"></option>`).sort().join("");
+
+            startGame();
+        </script>
+    </body>
+</html>
